@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Video Games</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Games">
+<meta name="theme-color" content="#0f1418">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0f1418;--ink:#eaf0f4;--mu:#94a3b0;--ac:#2ee887;--acink:#04170d;--fl:rgba(148,163,176,.18)}
+@media(prefers-color-scheme:light){:root{--bg:#eef2f4;--ink:#10181e;--mu:#566470;--ac:#0f9d58;--acink:#fff;--fl:rgba(86,100,112,.14)}}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+#probe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+#gate{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;z-index:5}
+#gate.show{display:flex}
+form{width:min(100%,340px);text-align:center}h1{font-size:32px;letter-spacing:-.5px;margin:0 0 8px}p{color:var(--mu);margin:0 0 18px;line-height:1.4}
+input{display:block;width:100%;min-height:52px;padding:12px;border:0;border-radius:12px;background:var(--fl);color:var(--ink);font-size:20px;font-weight:700;text-align:center;letter-spacing:6px;outline:0;box-sizing:border-box}
+button{margin-top:12px;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--ac);color:var(--acink);font-size:17px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="probe"></div>
+<iframe id="app" title="Video Games" allow="camera; clipboard-write"></iframe>
+<div id="gate"><form id="f"><h1>Video Games</h1><p id="msg">Enter your PIN to open the app.</p><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><button type="submit">Open</button></form></div>
+<script>
+/* Paste your Video Games web app link (ends in /exec) below. */
+var EXEC = 'https://script.google.com/macros/s/AKfycbwxIzenMLW7rbdqC7l5zTf7o8lpLKB0h1GBtch75e8YL5javy3_E7w6gdPFty9CtwIt/exec';
+var KEY = 'videogames-pin';   // unique to this app, because every github.io site shares one storage space
+var frame = document.getElementById('app'), gate = document.getElementById('gate');
+function get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+function put(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} }
+function inset() {
+  var p = document.getElementById('probe'), cs = getComputedStyle(p);
+  return { st: Math.round(parseFloat(cs.paddingTop) || 0), sb: Math.round(parseFloat(cs.paddingBottom) || 0) };
+}
+function load(pin) {
+  var i = inset();
+  frame.src = EXEC + '?k=' + encodeURIComponent(pin || '') + '&st=' + i.st + '&sb=' + i.sb;
+}
+function ask(msg) { document.getElementById('msg').textContent = msg; gate.className = 'show'; document.getElementById('pin').value = ''; setTimeout(function () { document.getElementById('pin').focus(); }, 50); }
+document.getElementById('f').onsubmit = function (e) {
+  e.preventDefault(); var v = document.getElementById('pin').value.replace(/[^A-Za-z0-9]/g, ''); if (!v) return;
+  put(v); gate.className = ''; load(v);
+};
+addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (d.type === 'pb-pin') {
+    if (d.code === 'PIN_EMPTY') ask('Enter your PIN to open the app.');
+    else if (d.code === 'PIN_WRONG') { put(''); ask('That PIN did not work. Try again.'); }
+    else if (d.code === 'PIN_LOCKED') { ask('Too many wrong tries. Try again in about an hour.'); }
+    else if (d.code === 'PIN_NOT_SET') { ask('No PIN is set yet. Add APP_PIN in Apps Script first.'); }
+  }
+});
+if (!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(EXEC)) ask('Paste your web app link into index.html first.');
+else { var saved = get(); if (saved) load(saved); else ask('Enter your PIN to open the app.'); }
+</script>
+</body>
+</html>
