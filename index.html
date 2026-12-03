@@ -31,7 +31,7 @@ button{margin-top:12px;width:100%;min-height:50px;border:0;border-radius:12px;ba
 <div id="gate"><form id="f"><h1>Video Games</h1><p id="msg">Enter your PIN to open the app.</p><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><button type="submit">Open</button></form></div>
 <script>
 /* Paste your Video Games web app link (ends in /exec) below. */
-var EXEC = 'PASTE YOUR VIDEO GAMES WEB APP LINK HERE';
+var EXEC = 'https://script.google.com/macros/s/AKfycbwxIzenMLW7rbdqC7l5zTf7o8lpLKB0h1GBtch75e8YL5javy3_E7w6gdPFty9CtwIt/exec';
 var KEY = 'videogames-pin';   // unique to this app, because every github.io site shares one storage space
 var frame = document.getElementById('app'), gate = document.getElementById('gate');
 function get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
